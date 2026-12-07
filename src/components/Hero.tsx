@@ -1,8 +1,8 @@
 "use client";
 
-import { getImageProps } from "next/image";
+import { getImageProps, type StaticImageData } from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { photos, type PhotoKey } from "@/content/images";
+import { photos, type PhotoKey, type PortraitPhotoKey } from "@/content/images";
 import { HERO_QUALITY, HERO_SIZES, PORTRAIT_MEDIA } from "@/lib/hero";
 
 const SLIDE_MS = 8000; // Standzeit pro Bild
@@ -12,10 +12,12 @@ const SLATS = 12; // Lamellen der Eröffnungsanimation
 // Ausgangspunkt der langsamen Kamerafahrt je Bild (Richtung siehe globals.css, hero-drift-1…4)
 const ORIGINS = ["40% 60%", "60% 45%", "50% 40%", "35% 55%"];
 
-
-
 type Props = {
+  /** Diashow auf breiten Bildschirmen (das erste Bild ist das Startbild) */
   slides: PhotoKey[];
+  /** Ruhiges Einzelbild im Hochformat (Smartphone) statt der Diashow */
+  still?: PortraitPhotoKey;
+  /** Zeile unter dem Text – nur auf breiten Bildschirmen */
   info: ReactNode;
   children: ReactNode;
 };
@@ -24,10 +26,11 @@ type Props = {
  * Startseiten-Bild über die ganze Fläche mit Text im Bild.
  * - Eröffnung: Lamellen öffnen sich von der Mitte her (nur beim ersten Aufruf pro Sitzung,
  *   gesteuert über die Klasse «intro» auf <html>, siehe HeroIntroScript)
- * - danach ruhiger Bildwechsel mit Punkten und Pause-Schalter
+ * - breite Bildschirme: ruhiger Bildwechsel mit Punkten und Pause-Schalter
+ * - Hochformat (Smartphone): nur das Einzelbild «still», abgedunkelt, ohne Wechsel
  * - bei «weniger Bewegung» kein automatischer Wechsel und keine Animation
  */
-export default function Hero({ slides, info, children }: Props) {
+export default function Hero({ slides, still, info, children }: Props) {
   const ref = useRef<HTMLElement>(null);
   const activeRef = useRef(0);
   const [active, setActive] = useState(0);
@@ -38,8 +41,12 @@ export default function Hero({ slides, info, children }: Props) {
   const [inView, setInView] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
   const [slatsDone, setSlatsDone] = useState(false);
+  const [portrait, setPortrait] = useState(false);
 
   const many = slides.length > 1;
+  // Im Hochformat steht das Einzelbild – keine Diashow
+  const stillShown = Boolean(still) && portrait;
+  const slideshow = many && !stillShown;
 
   const go = useCallback((next: number) => {
     const cur = activeRef.current;
@@ -63,9 +70,27 @@ export default function Hero({ slides, info, children }: Props) {
     return () => window.clearTimeout(t);
   }, []);
 
-  // Weitere Bilder erst nach dem Laden der Seite
+  // Hochformat erkennen: dann nur das Einzelbild, zurück auf das erste Bild ohne Überblendung
   useEffect(() => {
-    if (!many) return;
+    if (!still) return;
+    const mq = window.matchMedia(PORTRAIT_MEDIA);
+    const onMq = () => {
+      setPortrait(mq.matches);
+      if (mq.matches) {
+        activeRef.current = 0;
+        setActive(0);
+        setLeaving(null);
+      }
+    };
+    onMq();
+    mq.addEventListener("change", onMq);
+    return () => mq.removeEventListener("change", onMq);
+  }, [still]);
+
+  // Weitere Bilder erst nach dem Laden der Seite – und nur, wenn die Diashow gezeigt wird
+  useEffect(() => {
+    if (!slideshow) return;
+    if (still && window.matchMedia(PORTRAIT_MEDIA).matches) return;
     let t = 0;
     const start = () => {
       t = window.setTimeout(() => setStarted(true), 1200);
@@ -76,7 +101,7 @@ export default function Hero({ slides, info, children }: Props) {
       window.removeEventListener("load", start);
       window.clearTimeout(t);
     };
-  }, [many]);
+  }, [slideshow, still]);
 
   // «Weniger Bewegung», Sichtbarkeit von Bild und Tab
   useEffect(() => {
@@ -103,7 +128,7 @@ export default function Hero({ slides, info, children }: Props) {
     };
   }, []);
 
-  const running = many && started && !paused && !reduced && inView && pageVisible;
+  const running = slideshow && started && !paused && !reduced && inView && pageVisible;
 
   // Automatischer Wechsel
   useEffect(() => {
@@ -126,6 +151,9 @@ export default function Hero({ slides, info, children }: Props) {
           if (i > 0 && !started) return null;
           const p = photos[key];
           const state = i === active ? "active" : i === leaving ? "leaving" : "idle";
+          // Hochformat-Ausschnitt: beim ersten Bild das Einzelbild, sonst (ohne Einzelbild) der eigene
+          const portraitSrc = still ? (i === 0 ? photos[still].portrait : null) : "portrait" in p ? p.portrait : null;
+          const alt = i !== active ? "" : i === 0 && still && stillShown ? photos[still].alt : p.alt;
           const style = {
             "--origin": ORIGINS[i % ORIGINS.length],
             "--focus": p.focus,
@@ -136,11 +164,11 @@ export default function Hero({ slides, info, children }: Props) {
               key={key}
               className="hero__slide"
               data-state={state}
-              data-portrait={"portrait" in p && p.portrait ? "true" : undefined}
+              data-portrait={portraitSrc ? "true" : undefined}
               style={style}
               aria-hidden={i !== active}
             >
-              <SlideImage photo={key} alt={i === active ? p.alt : ""} first={i === 0} />
+              <SlideImage photo={key} portraitSrc={portraitSrc ?? undefined} alt={alt} first={i === 0} />
             </div>
           );
         })}
@@ -160,7 +188,7 @@ export default function Hero({ slides, info, children }: Props) {
         <div className="hero__info hero-reveal" style={{ "--d": "520ms" } as CSSProperties}>
           <p className="hero__where">{info}</p>
 
-          {many ? (
+          {slideshow ? (
             <div className="hero__controls">
               <div className="hero__dots">
                 {slides.map((key, i) => (
@@ -194,17 +222,39 @@ export default function Hero({ slides, info, children }: Props) {
   );
 }
 
-/** Bild mit eigenem Hochformat-Ausschnitt für Smartphones (falls vorhanden) */
-function SlideImage({ photo, alt, first }: { photo: PhotoKey; alt: string; first: boolean }) {
+/** Bild mit Hochformat-Ausschnitt für Smartphones (falls vorhanden) – der Browser lädt nur eine Variante */
+function SlideImage({
+  photo,
+  portraitSrc,
+  alt,
+  first,
+}: {
+  photo: PhotoKey;
+  portraitSrc?: StaticImageData;
+  alt: string;
+  first: boolean;
+}) {
   const p = photos[photo];
   const common = { fill: true, quality: HERO_QUALITY } as const;
   const { props: img } = getImageProps({ ...common, src: p.src, alt, sizes: HERO_SIZES, placeholder: "blur" });
-  const portrait = "portrait" in p && p.portrait ? getImageProps({ ...common, src: p.portrait, alt, sizes: "100vw" }).props : null;
+  const portrait = portraitSrc
+    ? getImageProps({ ...common, src: portraitSrc, alt, sizes: "100vw", placeholder: "blur" }).props
+    : null;
+  // Unscharfe Vorschau passend zum Hochformat-Ausschnitt (siehe globals.css)
+  const style = portrait?.style?.backgroundImage
+    ? ({ ...img.style, "--portrait-blur": portrait.style.backgroundImage } as CSSProperties)
+    : img.style;
   return (
     <picture>
       {portrait ? <source media={PORTRAIT_MEDIA} srcSet={portrait.srcSet} sizes="100vw" /> : null}
       {/* eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element */}
-      <img {...img} alt={alt} fetchPriority={first ? "high" : undefined} loading={first ? "eager" : "lazy"} />
+      <img
+        {...img}
+        style={style}
+        alt={alt}
+        fetchPriority={first ? "high" : undefined}
+        loading={first ? "eager" : "lazy"}
+      />
     </picture>
   );
 }

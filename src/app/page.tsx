@@ -8,7 +8,7 @@ import { ArrowLink, CtaBand } from "@/components/Blocks";
 import { Arrow } from "@/components/Icons";
 import { pizzaCount } from "@/content/menu";
 import { giftcard, site } from "@/content/site";
-import { photos, type PhotoKey } from "@/content/images";
+import { photos, type PhotoKey, type PortraitPhotoKey } from "@/content/images";
 import { HERO_QUALITY, HERO_SIZES, LANDSCAPE_MEDIA, PORTRAIT_MEDIA } from "@/lib/hero";
 import { openingHoursSpecification } from "@/lib/hours";
 import { brand } from "@/lib/seo";
@@ -18,8 +18,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-// Erstes Bild: «11 – Meilenstein 2.0-53» (der rote Ferrari), danach ruhiger Wechsel
+// Breite Bildschirme: erstes Bild «11 – Meilenstein 2.0-53» (der rote Ferrari), danach ruhiger Wechsel
 const HERO_SLIDES: PhotoKey[] = ["ferrari", "innenraum", "terrasse"];
+// Smartphone (Hochformat): nur der gedeckte Tisch «Meilenstein_Auswahl-813», abgedunkelt
+const HERO_STILL: PortraitPhotoKey = "tisch";
 
 // Eröffnung nur beim ersten Aufruf der Startseite pro Tab (läuft vor dem ersten Zeichnen)
 const INTRO_SCRIPT =
@@ -56,27 +58,15 @@ const chapters: { num: string; title: string; text: string; href: string; image:
   },
 ];
 
-/** Erstes Startbild früh laden – auf dem Smartphone den Hochformat-Ausschnitt, sonst das Querformat */
+/** Startbild früh laden – auf dem Smartphone das Einzelbild im Hochformat, sonst das erste Bild der Diashow */
 function HeroPreload() {
-  const first = photos[HERO_SLIDES[0]];
   const common = { alt: "", fill: true, quality: HERO_QUALITY } as const;
-  const land = getImageProps({ ...common, src: first.src, sizes: HERO_SIZES }).props;
-  const port = "portrait" in first && first.portrait
-    ? getImageProps({ ...common, src: first.portrait, sizes: "100vw" }).props
-    : null;
+  const land = getImageProps({ ...common, src: photos[HERO_SLIDES[0]].src, sizes: HERO_SIZES }).props;
+  const port = getImageProps({ ...common, src: photos[HERO_STILL].portrait, sizes: "100vw" }).props;
   return (
     <>
-      {port ? (
-        <link rel="preload" as="image" imageSrcSet={port.srcSet} imageSizes="100vw" media={PORTRAIT_MEDIA} fetchPriority="high" />
-      ) : null}
-      <link
-        rel="preload"
-        as="image"
-        imageSrcSet={land.srcSet}
-        imageSizes={HERO_SIZES}
-        media={port ? LANDSCAPE_MEDIA : undefined}
-        fetchPriority="high"
-      />
+      <link rel="preload" as="image" imageSrcSet={port.srcSet} imageSizes="100vw" media={PORTRAIT_MEDIA} fetchPriority="high" />
+      <link rel="preload" as="image" imageSrcSet={land.srcSet} imageSizes={HERO_SIZES} media={LANDSCAPE_MEDIA} fetchPriority="high" />
     </>
   );
 }
@@ -145,6 +135,7 @@ export default function HomePage() {
       <HeroPreload />
       <Hero
         slides={HERO_SLIDES}
+        still={HERO_STILL}
         info={
           <>
             Ristorante · Pizzeria · Bisteccheria in {site.city}
@@ -167,7 +158,8 @@ export default function HomePage() {
           <Link href="/speisekarte" className="btn btn--on-image">
             Speisekarte ansehen
           </Link>
-          <Link href="/anlaesse#anfrage" className="hero__link hero__link--cta">
+          {/* auf dem Smartphone ausgeblendet – steht im Menü und weiter unten auf der Seite */}
+          <Link href="/anlaesse#anfrage" className="hero__link hero__link--cta hero__link--wide">
             Anlass anfragen
           </Link>
           <a href={giftcard.url} className="hero__link hero__link--cta" target="_blank" rel="noopener">

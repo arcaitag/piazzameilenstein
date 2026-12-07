@@ -1006,7 +1006,8 @@ html:not(.intro) .hero__slats,
   }
 }
 
-/* Hochformat (Smartphone): Text oben im Bild, darunter bleibt das Motiv sichtbar */
+/* Hochformat (Smartphone): ein ruhiges, gleichmässig abgedunkeltes Einzelbild statt Diashow,
+   damit der Text gut lesbar bleibt. Ortszeile, Diashow-Steuerung und Nebenlinks entfallen. */
 @media (max-aspect-ratio: 4/5) {
   .hero {
     align-items: stretch;
@@ -1015,17 +1016,44 @@ html:not(.intro) .hero__slats,
   .hero__inner {
     display: flex;
     flex-direction: column;
-    padding-top: calc(var(--header-h) + 1.75rem);
+    justify-content: center;
+    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: clamp(3rem, 10vh, 6rem);
   }
 
-  .hero .hero__info {
-    margin-top: auto;
+  .hero .hero__slide:not(:first-child),
+  .hero .hero__info,
+  .hero .hero__link--wide {
+    display: none;
+  }
+
+  .hero__slide:first-child {
+    opacity: 1;
+  }
+
+  /* Bild steht still – keine Kamerafahrt */
+  .hero__slide img {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  /* Unscharfe Vorschau des Hochformat-Ausschnitts, bis das Bild geladen ist */
+  .hero__slide[data-portrait="true"] img {
+    background-image: var(--portrait-blur) !important;
   }
 
   .hero__shade {
-    background:
-      linear-gradient(to bottom, rgb(24 17 13 / 0.78) 0%, rgb(24 17 13 / 0.45) 38%, rgb(24 17 13 / 0) 58%),
-      linear-gradient(to top, rgb(24 17 13 / 0.8) 0%, rgb(24 17 13 / 0) 24%);
+    background: linear-gradient(
+      to bottom,
+      rgb(20 14 11 / 0.72) 0%,
+      rgb(20 14 11 / 0.56) 32%,
+      rgb(20 14 11 / 0.5) 62%,
+      rgb(20 14 11 / 0.66) 100%
+    );
+  }
+
+  .hero__actions .hero__link--cta {
+    margin-left: 0;
   }
 }
 

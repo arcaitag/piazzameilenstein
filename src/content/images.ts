@@ -14,6 +14,7 @@ import bar from "@/assets/photos/bar-cocktails.jpg";
 import innenraumWeinklimaHoch from "@/assets/photos/hoch/innenraum-weinklima-hoch.jpg";
 import innenraumFerrariHoch from "@/assets/photos/hoch/innenraum-ferrari-hoch.jpg";
 import terrasseHoch from "@/assets/photos/hoch/terrasse-hoch.jpg";
+import tischHoch from "@/assets/photos/hoch/tisch-gedeckt-hoch.jpg";
 
 export type Photo = {
   src: StaticImageData;
@@ -22,7 +23,7 @@ export type Photo = {
   focus: string;
   /** Fokuspunkt für schmale Hochformat-Ausschnitte (Smartphone) */
   focusNarrow?: string;
-  /** eigener Hochformat-Ausschnitt (2:3) für das Startbild auf schmalen Bildschirmen */
+  /** eigener Hochformat-Ausschnitt (2:3 bzw. 3:4) für das Startbild auf schmalen Bildschirmen */
   portrait?: StaticImageData;
 };
 
@@ -86,6 +87,7 @@ export const photos = {
   },
   tisch: {
     src: tisch,
+    portrait: tischHoch,
     alt: "Gedeckter Holztisch mit Weingläsern, roter Serviette und Pfeffermühlen im warmen Licht des Restaurants",
     focus: "45% 58%",
     focusNarrow: "44% 60%",
@@ -99,3 +101,8 @@ export const photos = {
 } satisfies Record<string, Photo>;
 
 export type PhotoKey = keyof typeof photos;
+
+/** Bilder mit eigenem Hochformat-Ausschnitt (z. B. für das Startbild auf dem Smartphone) */
+export type PortraitPhotoKey = {
+  [K in PhotoKey]: (typeof photos)[K] extends { portrait: StaticImageData } ? K : never;
+}[PhotoKey];
