@@ -89,6 +89,12 @@ export default function Footer() {
             <li>
               <Link href="/datenschutz">Datenschutz</Link>
             </li>
+            <li>
+              Website erstellt von{" "}
+              <a href="https://www.arca-it.ch" target="_blank" rel="noopener">
+                Arca-IT AG<span className="visually-hidden"> (neues Fenster)</span>
+              </a>
+            </li>
           </ul>
         </div>
       </div>
