@@ -99,6 +99,12 @@ export const site: Site = {
 export const allowIndexing = process.env.VERCEL_ENV === "production";
 
 /** Online-Reservation über Lunchgate (Reservationssystem foratable) */
+/** Gutscheine über Lightspeed (öffnet in neuem Fenster) */
+export const giftcard = {
+  label: "Gutschein kaufen",
+  url: "https://mylightspeed.app/giftcard/76ebc6c6-72b3-4060-9ea3-2dcf3e737080",
+};
+
 export const reservation = {
   provider: "Lunchgate",
   url: "https://guest.foratable.com/restaurants/019eac0da77573209d605652dc1a7cc5",

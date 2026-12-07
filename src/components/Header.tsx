@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { mainNav } from "@/content/site";
+import { giftcard, mainNav } from "@/content/site";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -60,7 +60,7 @@ export default function Header() {
       }
     };
     const onResize = () => {
-      if (window.innerWidth >= 1100) setOpen(false);
+      if (window.innerWidth >= 1280) setOpen(false);
     };
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -101,6 +101,10 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
+            <a href={giftcard.url} className="btn btn--secondary btn--gift" target="_blank" rel="noopener">
+              {giftcard.label}
+              <span className="visually-hidden"> (neues Fenster)</span>
+            </a>
             <Link
               href="/speisekarte"
               className="btn btn--secondary btn--menu"
@@ -164,6 +168,10 @@ export default function Header() {
             <Link href="/anlaesse#anfrage" className="btn btn--secondary">
               Anlass anfragen
             </Link>
+            <a href={giftcard.url} className="btn btn--secondary" target="_blank" rel="noopener">
+              {giftcard.label}
+              <span className="visually-hidden"> (neues Fenster)</span>
+            </a>
           </div>
         </div>
       </div>

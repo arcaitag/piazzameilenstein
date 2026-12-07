@@ -7,7 +7,7 @@ import Figure from "@/components/Figure";
 import { ArrowLink, CtaBand } from "@/components/Blocks";
 import { Arrow } from "@/components/Icons";
 import { pizzaCount } from "@/content/menu";
-import { site } from "@/content/site";
+import { giftcard, site } from "@/content/site";
 import { photos, type PhotoKey } from "@/content/images";
 import { HERO_QUALITY, HERO_SIZES, LANDSCAPE_MEDIA, PORTRAIT_MEDIA } from "@/lib/hero";
 import { openingHoursSpecification } from "@/lib/hours";
@@ -170,6 +170,10 @@ export default function HomePage() {
           <Link href="/anlaesse#anfrage" className="hero__link hero__link--cta">
             Anlass anfragen
           </Link>
+          <a href={giftcard.url} className="hero__link hero__link--cta" target="_blank" rel="noopener">
+            {giftcard.label}
+            <span className="visually-hidden"> (neues Fenster)</span>
+          </a>
         </div>
       </Hero>
 

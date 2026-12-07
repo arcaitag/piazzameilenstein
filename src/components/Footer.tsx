@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { footerNav, site } from "@/content/site";
+import { footerNav, giftcard, site } from "@/content/site";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -73,6 +73,12 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/reservation">Tisch reservieren</Link>
+              </li>
+              <li>
+                <a href={giftcard.url} target="_blank" rel="noopener">
+                  {giftcard.label}
+                  <span className="visually-hidden"> (neues Fenster)</span>
+                </a>
               </li>
             </ul>
           </div>

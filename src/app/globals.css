@@ -34,7 +34,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
   :root {
     --header-h: 92px;
   }
@@ -476,7 +476,7 @@ textarea {
   height: auto;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
   .brand img {
     width: 156px;
   }
@@ -490,7 +490,7 @@ textarea {
 .main-nav ul {
   list-style: none;
   display: flex;
-  gap: clamp(1.2rem, 2.1vw, 2.2rem);
+  gap: clamp(1.1rem, 1.6vw, 1.75rem);
 }
 
 .nav-link {
@@ -502,6 +502,7 @@ textarea {
   letter-spacing: 0.17em;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
   color: var(--espresso);
 }
 
@@ -537,9 +538,11 @@ textarea {
 .header-actions .btn {
   min-height: 2.75rem;
   padding: 0.7rem 1.2rem;
+  white-space: nowrap;
 }
 
-.header-actions .btn--menu {
+.header-actions .btn--menu,
+.header-actions .btn--gift {
   display: none;
 }
 
@@ -600,21 +603,47 @@ textarea {
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
   .main-nav {
     display: block;
   }
 
   .header-actions {
-    margin-left: clamp(1rem, 2vw, 2.25rem);
+    margin-left: clamp(1rem, 1.5vw, 1.75rem);
   }
 
-  .header-actions .btn--menu {
+  .header-actions .btn--menu,
+  .header-actions .btn--gift {
     display: inline-flex;
   }
 
   .menu-toggle {
     display: none;
+  }
+}
+
+/* Schmalere Desktops: Navigation und drei Buttons enger setzen, damit alles auf eine Zeile passt */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .brand img {
+    width: 140px;
+  }
+
+  .main-nav ul {
+    gap: 1.1rem;
+  }
+
+  .nav-link {
+    letter-spacing: 0.13em;
+  }
+
+  .header-actions {
+    gap: 0.45rem;
+    margin-left: 1rem;
+  }
+
+  .header-actions .btn {
+    padding-inline: 0.85rem;
+    letter-spacing: 0.12em;
   }
 }
 
@@ -695,7 +724,7 @@ html.menu-open {
   overflow: hidden;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
   .mobile-menu {
     display: none;
   }
